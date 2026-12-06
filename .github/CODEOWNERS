@@ -17,3 +17,5 @@
 /package.json                  @your-github-name
 /tsconfig.json                 @your-github-name
 /py/pyproject.toml             @your-github-name
+/ plugin/                      @your-github-name
+/ plugin/skills/                @your-github-name
