@@ -1,0 +1,13 @@
+{
+  "name": "brightline",
+  "description": "Brightline Wholesale Supply's accounts payable plugin and skills.",
+  "owner": {
+    "name": "Brightline builders"
+  },
+  "plugins": [
+    {
+      "name": "brightline-ap",
+      "source": "./plugin"
+    }
+  ]
+}
