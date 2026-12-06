@@ -1,0 +1,24 @@
+{
+  "name": "brightline-ap",
+  "version": "0.1.0",
+  "description": "Brightline Wholesale Supply's accounts payable skills: invoice triage, the Monday triage report and the Friday due list, with a read-only connector to the AP data folder.",
+  "author": {
+    "name": "Brightline builders and Ana Morales, AP analyst"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "accounts-payable",
+    "invoices",
+    "triage",
+    "training"
+  ],
+  "userConfig": {
+    "data_folder": {
+      "type": "directory",
+      "title": "AP data folder",
+      "description": "The folder with vendors.csv and invoices.csv. The connector can read only this folder.",
+      "required": true,
+      "default": "./data"
+    }
+  }
+}
