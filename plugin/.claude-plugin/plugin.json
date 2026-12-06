@@ -11,5 +11,14 @@
     "invoices",
     "triage",
     "training"
-  ]
+  ],
+  "userConfig": {
+    "data_folder": {
+      "type": "directory",
+      "title": "AP data folder",
+      "description": "The folder with vendors.csv and invoices.csv. The connector can read only this folder.",
+      "required": true,
+      "default": "./data"
+    }
+  }
 }
