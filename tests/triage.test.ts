@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { records, readData } from "../src/csv.ts";
 import { InvoiceSchema, VendorSchema, type Invoice, type Vendor } from "../src/schemas.ts";
 import { report, triage, triageBatch } from "../src/triage.ts";
@@ -166,4 +168,16 @@ test("the report's first line names the skill's version and policy", () => {
   const ledger = parseInvoices(readData("invoices.csv"));
   const first = report(batch, vendors, ledger, RUN_DATE).split("\n")[0];
   assert.equal(first, "Triage for run date 2027-03-08, brightline-ap 0.1.0, AP policy v3");
+});
+
+test("the triage CLI refuses a missing run date instead of using today", () => {
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const cli = fileURLToPath(new URL("../src/triage.ts", import.meta.url));
+  const intake = fileURLToPath(new URL("../data/invoices-intake.csv", import.meta.url));
+  const run = spawnSync(process.execPath, [cli, intake], { cwd: root, encoding: "utf8" });
+
+  assert.equal(run.status, 2);
+  assert.match(String(run.stderr), /Run date is required/);
+  assert.match(String(run.stderr), /YYYY-MM-DD/);
+  assert.equal(String(run.stdout), "");
 });

@@ -219,7 +219,11 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const json = args.includes("--json");
   const positional = args.filter((a) => !a.startsWith("--"));
   const batchFile = positional[0] ?? "data/invoices-intake.csv";
-  const runDate = positional[1] ?? new Date().toISOString().slice(0, 10);
+  const runDate = positional[1];
+  if (runDate === undefined) {
+    console.error("Run date is required. Ask for an ISO date, YYYY-MM-DD.");
+    process.exit(2);
+  }
 
   const batch = parseInvoices(readFileSync(batchFile, "utf8"));
   const vendors = parseVendors(readData("vendors.csv"));

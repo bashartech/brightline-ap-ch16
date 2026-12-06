@@ -27,7 +27,26 @@ jobs:
       - run: cd py && uv sync --locked
       - run: npm run test:py
       - run: npm run check:py
-
+      - run: npm run check:plugin
+  plugin-valid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install plugin dependencies
+        run: cd plugin && npm ci
+      - name: Run plugin-valid checks
+        run: npm run check:plugin
+      - name: Run skills-ref validate
+        run: |
+          pip install skills-ref
+          skills-ref validate \
+            --skills plugin/skills \
+            --mcp plugin/mcp.json \
+            --core plugin/plugin.json \
+            --continue-on-error: true
   tests-unchanged:
     runs-on: ubuntu-latest
     timeout-minutes: 5
