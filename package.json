@@ -13,6 +13,7 @@
     "test:py": "cd py && uv run pytest",
     "check:py": "cd py && uv run pyright && uv run ruff check",
     "vendors": "node src/list-vendors.ts",
+    "triage": "node src/triage.ts",
     "due": "node src/due-by-friday.ts",
     "reconcile": "node src/reconcile.ts",
     "check-invoices": "node src/load-invoices.ts",
