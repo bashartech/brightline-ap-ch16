@@ -18,6 +18,38 @@ export const CONTROLLER_LIMIT_CENTS = 5_000 * 100;
 export const URGENT_DAYS = 3;
 
 const PILES: Pile[] = ["exception", "needs approval", "urgent", "ready"];
+const SKILL_PATH = new URL("../plugin/skills/invoice-triage/SKILL.md", import.meta.url);
+
+function metadataValue(field: string): string {
+  const lines = readFileSync(SKILL_PATH, "utf8").split(/\r?\n/);
+  const start = lines.findIndex((line) => /^metadata:\s*$/.test(line));
+  if (start === -1) {
+    throw new Error("SKILL.md has no metadata block");
+  }
+  const pattern = new RegExp(`^\\s+${field}:\\s*(.*)$`);
+  for (const line of lines.slice(start + 1)) {
+    if (/^\S/.test(line)) {
+      break;
+    }
+    const match = pattern.exec(line);
+    if (match !== null) {
+      return (match[1] ?? "").trim().replace(/^["']|["']$/g, "");
+    }
+  }
+  throw new Error(`SKILL.md metadata.${field} is missing`);
+}
+
+export function version(): string {
+  return metadataValue("version");
+}
+
+export function policy(): string {
+  return metadataValue("policy");
+}
+
+export function labels(): string {
+  return `brightline-ap ${version()}, ${policy()}`;
+}
 
 function addDays(iso: string, days: number): string {
   const date = new Date(`${iso}T00:00:00Z`);
@@ -114,7 +146,7 @@ export function report(
   runDate: string,
 ): string {
   const grouped = groupBatch(batch, vendors, ledger, runDate);
-  const lines: string[] = [];
+  const lines: string[] = [`Triage for run date ${runDate}, ${labels()}`];
   for (const pile of PILES) {
     const items = grouped[pile];
     const total = items.reduce((sum, x) => sum + x.invoice.amountCents, 0);
@@ -155,7 +187,11 @@ export function reportJson(
       ];
     }),
   );
-  return JSON.stringify({ runDate, total: { count: batch.length, totalCents: total }, piles }, null, 2);
+  return JSON.stringify(
+    { runDate, labels: labels(), total: { count: batch.length, totalCents: total }, piles },
+    null,
+    2,
+  );
 }
 
 function parseInvoices(csv: string): Invoice[] {

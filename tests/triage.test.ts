@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { records, readData } from "../src/csv.ts";
 import { InvoiceSchema, VendorSchema, type Invoice, type Vendor } from "../src/schemas.ts";
-import { triage, triageBatch } from "../src/triage.ts";
+import { report, triage, triageBatch } from "../src/triage.ts";
 
 const RUN_DATE = "2027-03-08";
 
@@ -159,4 +159,11 @@ test("triageBatch counts and totals each pile for the intake batch", () => {
   // assert.equal(summary["urgent"].totalCents, ???);
   // assert.equal(summary["ready"].count, ???);
   // assert.equal(summary["ready"].totalCents, ???);
+});
+
+test("the report's first line names the skill's version and policy", () => {
+  const batch = parseInvoices(readData("invoices-intake.csv"));
+  const ledger = parseInvoices(readData("invoices.csv"));
+  const first = report(batch, vendors, ledger, RUN_DATE).split("\n")[0];
+  assert.equal(first, "Triage for run date 2027-03-08, brightline-ap 0.1.0, AP policy v3");
 });
